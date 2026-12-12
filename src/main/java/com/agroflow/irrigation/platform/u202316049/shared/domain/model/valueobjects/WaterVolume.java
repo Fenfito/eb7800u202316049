@@ -4,6 +4,11 @@ import java.math.BigDecimal;
 import java.util.Objects;
 import java.util.Set;
 
+/**
+ * Immutable water amount and its unit of measure.
+ *
+ * @author Jefferson Morales
+ */
 public record WaterVolume(BigDecimal amount, String unit) {
     private static final Set<String> VALID_UNITS = Set.of("M3", "L");
     private static final BigDecimal MAX_AMOUNT = new BigDecimal("9999999999999.99");
@@ -19,7 +24,7 @@ public record WaterVolume(BigDecimal amount, String unit) {
             throw new IllegalArgumentException("Water volume amount cannot have more than 2 decimal places");
         }
         if (amount.compareTo(MAX_AMOUNT) > 0) {
-            throw new IllegalArgumentException("Water volume amount exceeds maximum representable presicion DECIMAL(15,2)");
+            throw new IllegalArgumentException("Water volume amount exceeds maximum representable precision DECIMAL(15,2)");
         }
         if (unit == null || !VALID_UNITS.contains(unit)) {
             throw new IllegalArgumentException("Water volume unit must be either 'M3' or 'L'");
@@ -28,6 +33,26 @@ public record WaterVolume(BigDecimal amount, String unit) {
 
     public boolean isPositive() {
         return amount.compareTo(BigDecimal.ZERO) > 0;
+    }
+
+    /**
+     * Subtracts a volume without converting units or allowing a negative result.
+     *
+     * @param other volume to subtract
+     * @return the remaining volume
+     */
+    public WaterVolume subtract(WaterVolume other) {
+        if (other == null) {
+            throw new IllegalArgumentException("Water volume to subtract is required");
+        }
+        if (!unit.equals(other.unit)) {
+            throw new IllegalArgumentException("Water volume units must match");
+        }
+        BigDecimal result = amount.subtract(other.amount);
+        if (result.signum() < 0) {
+            throw new IllegalArgumentException("Water volume cannot become negative");
+        }
+        return new WaterVolume(result, unit);
     }
 
     @Override
